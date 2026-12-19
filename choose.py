@@ -60,11 +60,16 @@ def ask(read=input):
 
 def show(rows, required):
     print("\nПроверяются только отмеченные свойства. Отдельно сверьте регион и тариф.")
+    if "free" in required and len(required) > 1:
+        print("Бесплатный старт не гарантирует, что все выбранные функции доступны вместе бесплатно.")
     if required and not any(classify(row, required) == "Подтверждено" for row in rows):
         print("Полных подтверждений нет. Ни одно условие не снято.")
     labels = {"yes": "да", "unknown": "нет данных", "no": "нет"}
     for row in rows:
-        print(f"\n{row['name']} — {classify(row, required)}")
+        verdict = classify(row, required)
+        if verdict == "Подтверждено" and len(required) > 1:
+            verdict = "Свойства подтверждены по отдельности"
+        print(f"\n{row['name']} — {verdict}")
         for key in required:
             print(f"  {QUESTIONS[key]} — {labels[row[key]]}")
         print(" ", row["terms"], row["task"])

@@ -44,6 +44,21 @@ class Selection(unittest.TestCase):
                    if choose.classify(r, ["free", "plan"]) == "Подтверждено"}
         self.assertEqual(matches, {"Gemini · Обучение", "ChatGPT · Study mode", "Adun"})
 
+    def test_free_start_is_not_a_bundle(self):
+        rows = choose.read_data()
+        out = io.StringIO()
+        with redirect_stdout(out):
+            choose.show(rows, ["free", "plan", "file"])
+        result = out.getvalue()
+        self.assertIn("все выбранные функции доступны вместе бесплатно", result)
+        for row in rows[:3]:
+            self.assertIn(row["name"] + " — Свойства подтверждены по отдельности", result)
+        self.assertNotIn(" — Подтверждено", result)
+        with redirect_stdout(io.StringIO()) as single:
+            choose.show(rows, ["free"])
+        self.assertIn("Adun — Подтверждено", single.getvalue())
+        self.assertNotIn("вместе бесплатно", single.getvalue())
+
     def test_input(self):
         answers = iter(["?", " ДА ", "нет", " ", "Y", "н"])
         with redirect_stdout(io.StringIO()) as out:
